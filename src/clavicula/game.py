@@ -91,37 +91,6 @@ class GameView(arcade.Window):
         self.spawned_this_hold = 0
 
     def _spawn_target(self):
-        """Cell the next tile would go in, or None if it can't be placed."""
-        p = self.player
-        g = self.grid_renderer
-
-        foot_row = int((p.center_y - p.height / 2 + self.EPS) // TILE_SIZE)
-        if p.facing_right:
-            col = int((p.center_x + p.width / 2 - 1e-6) // TILE_SIZE) + 1
-        else:
-            col = int((p.center_x - p.width / 2) // TILE_SIZE) - 1
-
-        if not 0 <= col < g.cols:
-            return None
-
-        # Climb the existing stack of decay tiles in this column.
-        row = foot_row
-        while row < g.rows and g.grid[row, col] is TileType.MUTABLE:
-            row += 1
-
-        if (
-            row - foot_row >= self.MAX_REACH
-        ):  # out of reach: stack is already as high as we can place
-            return None
-        if not 1 <= row < g.rows:
-            return None
-        if g.grid[row, col] is not TileType.EMPTY:
-            return None
-        if g.grid[row - 1, col] is not TileType.MUTABLE:
-            return None
-        return row, col
-
-    def _spawn_target(self):
         p = self.player
         g = self.grid_renderer
 
@@ -155,11 +124,6 @@ class GameView(arcade.Window):
         if not keep_emitter and self.charge_emitter is not None:
             self.particles.end(self.charge_emitter)
             self.charge_emitter = None
-
-    def _cancel_hold(self):
-        self.space_held = False
-        self.spawned_this_hold = 0
-        self._stop_charge()
 
     def maybe_spawn_tiles(self, delta_time):
         if self.player.change_x != 0:  # moving cancels the hold
